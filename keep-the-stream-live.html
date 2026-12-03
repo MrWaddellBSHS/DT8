@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keep the Stream Live</title>
+<style>
+:root{color-scheme:dark;--bg:#0c151b;--panel:#182631;--ink:#f3f8fb;--soft:#bfced7;--mint:#9cf3ca;--line:#435b69}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#204138,var(--bg) 52%);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;min-height:100vh}
+main{max-width:1050px;margin:auto;padding:clamp(16px,4vw,48px)}header,.actions,.stats{display:flex;gap:10px;flex-wrap:wrap;align-items:center}header a{margin-right:auto}a{color:var(--mint)}h1{font-size:clamp(2.3rem,7vw,4.5rem);line-height:1;letter-spacing:-.055em;margin:.25em 0}h2{line-height:1.15;margin:.35em 0}p{margin:.55em 0 1em}.label{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);font-weight:800}.muted,small{color:var(--soft)}
+button{font:inherit;color:inherit;background:#213643;border:1px solid var(--line);border-radius:9px;padding:9px 13px;min-height:44px;cursor:pointer}button:disabled{cursor:default;opacity:.56}button[aria-pressed=true],button[aria-current=step]{border:2px solid var(--mint);padding:8px 12px;background:#24483d}:focus-visible{outline:3px solid #ffe69b;outline-offset:4px}
+.primary{background:var(--mint);color:#10251d;border-color:var(--mint);font-weight:800}nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}progress{width:100%;height:9px;accent-color:var(--mint)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(13px,3vw,22px);min-width:0}.choices{display:grid;gap:6px}.choices button{text-align:left}.choices small{display:inline-block;margin-left:6px}
+figure{margin:0}.screen{position:relative;overflow:hidden;background:#112129;border:1px solid #637f8b;border-radius:12px}.screen svg{display:block;width:100%;height:auto}.signal{position:absolute;top:8px;left:8px;background:#101b22;color:white;border:1px solid #8396a0;border-radius:5px;padding:3px 8px;font-weight:750;font-size:.8rem}.runner{transform:translateX(var(--distance,0px))}.playing .runner{transition:transform 2s linear}.frozen .runner{transition:none}.success{animation:pulse .55s ease}@keyframes pulse{50%{box-shadow:0 0 0 5px #9cf3ca88}}
+.stats{margin:10px 0}.stats span{border:1px solid var(--line);padding:3px 7px;border-radius:6px}.feedback{min-height:5em;border-left:3px solid var(--mint);padding-left:12px;margin-top:12px}.feedback[data-result=retry]{border-color:#ffd48b}.demo{background:#10212a;padding:10px;border-radius:8px;margin:8px 0}.footer{margin-top:14px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.choices small{display:block;margin-left:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.page-links{display:flex;gap:.75rem;flex-wrap:wrap;margin:1rem 0 1.5rem}
+.lesson{margin:1rem 0 2rem}.lesson-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.lesson-grid div,.example,.requirements{background:#10212a;border:1px solid var(--line);border-radius:10px;padding:12px}
+.lesson-grid p,.example p{margin:.25em 0}.example{margin-top:12px}
+summary{cursor:pointer;min-height:44px;font-weight:750;padding-block:9px}
+.question{border-top:1px solid var(--line);padding:12px 0;margin:0}.question h3{margin:.2em 0 .5em;font-size:1rem}
+.question .choices{display:flex;flex-wrap:wrap}.quiz-reply{margin:.5em 0 0;color:var(--soft)}
+.requirements{margin:10px 0}.requirements ul,.feedback ul{padding-left:1.5rem;margin:.4em 0}
+#setup-summary{margin:.65em 0}.feedback{min-height:0;padding:10px 12px;background:#10212a;border-radius:5px}.feedback p{margin:0}
+#game{scroll-margin-top:12px}.section-title{font-size:1.55rem}
+</style>
+<main>
+<header><a href="index.html">← Year 8 activities</a><button id="sound" type="button" aria-pressed="false">Sound off</button><button id="reset" type="button">Reset progress</button></header>
+<p class="label">Year 8 Digital Technologies · 15 min</p>
+<h1>Keep the Stream Live</h1>
+<p class="muted">You’re on the sports carnival broadcast crew. Get the picture from the camera to the audience.</p>
+<nav class="page-links" aria-label="On this page"><a href="#learn">Learn the basics</a><a href="#practice">Try the questions</a><a href="#game">Play the game</a></nav>
+<section class="panel lesson" id="learn" aria-labelledby="learn-title">
+<h2 id="learn-title" class="section-title">Learn the basics</h2>
+<p>The camera sends video over a network in small pieces called <strong>packets</strong>. Getting those packets to the audience takes enough upload capacity and a connection that responds quickly.</p>
+<div class="lesson-grid">
+<div><strong>Ethernet</strong><p>A cable connects the camera setup to the local network. It needs a reachable port and enough cable.</p></div>
+<div><strong>Wi-Fi</strong><p>Radio connects the camera setup to a nearby access point. Distance, walls and other users can affect the connection.</p></div>
+<div><strong>Mobile data</strong><p>Radio connects the camera setup to a mobile network. Coverage and how busy the network is can change by location.</p></div>
+<div><strong>Upload capacity · Mb/s</strong><p>How much data the connection can send each second. A stream that needs 4 Mb/s can run out of room on a 3 Mb/s link.</p></div>
+<div><strong>Delay (latency) · ms</strong><p>How long a packet takes to cross the link, measured in milliseconds. A lower number means it arrives sooner.</p></div>
+<div><strong>Video quality</strong><p>In this game, clearer video needs more data each second. Choose a setting that is clear enough and that your connection can carry.</p></div>
+</div>
+<div class="example"><strong>Worked example</strong><p>You need Standard video (4 Mb/s) and no more than 60 ms delay. Wi-Fi offers 3 Mb/s and 30 ms. Mobile data offers 5 Mb/s and 45 ms. Choose mobile data: 5 is enough for 4, and 45 is within the 60 ms limit.</p></div>
+</section>
+<section class="panel lesson" id="practice" aria-labelledby="practice-title">
+<h2 id="practice-title" class="section-title">Check your understanding</h2>
+<p>Pick an answer to see why it works or what to check. You can try again straight away.</p>
+<div id="questions"></div>
+<p id="practice-score" role="status">0 of 5 correct</p>
+<a href="#game">Start the broadcast challenge ↓</a>
+</section>
+<section id="game" aria-labelledby="game-title">
+<h2 id="game-title" class="section-title">Broadcast challenge</h2>
+<p>Read the target, choose how to connect the camera, then set the picture quality. Test your setup and fix anything that misses the target.</p>
+<nav id="levels" aria-label="Levels"></nav>
+<progress id="progress" max="4" value="0" aria-label="Levels passed"></progress>
+<div class="grid">
+<section class="panel" aria-labelledby="mission">
+<div class="label" id="stage"></div><h2 id="mission" tabindex="-1"></h2>
+<p id="brief"></p><div id="target" class="requirements"></div>
+<button id="show" type="button" aria-expanded="false" aria-controls="demo">Show me</button>
+<div id="demo" class="demo" hidden></div>
+<h2 style="font-size:1rem;margin-top:1em">1. Choose a connection</h2>
+<div id="links" class="choices" role="group" aria-label="Connection"></div>
+<h2 style="font-size:1rem;margin-top:1em">2. Choose picture quality</h2>
+<div id="profiles" class="choices" role="group" aria-label="Stream profile"></div>
+<p id="setup-summary" class="muted">Choose a connection and picture quality to enable the test.</p>
+<div class="actions footer"><button id="test" type="button" class="primary">Test broadcast</button><button id="fresh" type="button">New challenge</button></div>
+<div class="feedback" id="feedback" role="status" aria-live="polite">Choose a connection and a stream profile, then run a test.</div>
+<button id="next" type="button" class="primary" hidden>Next level →</button>
+</section>
+<section class="panel" aria-labelledby="monitor">
+<div class="label">Control room</div><h2 id="monitor">Broadcast preview</h2>
+<figure class="screen" id="screen">
+<div class="signal" id="signal">Standby</div>
+<svg viewBox="0 0 360 190" role="img" aria-label="Simulated running track and athlete">
+<rect width="360" height="190" fill="#183740"/><circle cx="295" cy="41" r="18" fill="#ffdf94"/><path d="M0 103 66 57 130 105 219 64 360 113V144H0Z" fill="#355d58"/><path d="M0 114H360V190H0Z" fill="#98534d"/><path d="M0 135H360M0 165H360" stroke="#ffc6a6" stroke-width="2"/><path d="M314 115V190" stroke="#fff" stroke-width="4" stroke-dasharray="5 5"/>
+<g class="runner" id="runner" stroke="#acf9d4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="38" cy="110" r="6" fill="#acf9d4" stroke="none"/><path d="m37 120-7 16 11 7 6 12m-17-19-9 12-9 4m26-30 9 7 8-5m-18-2-11 4-6-4"/></g>
+</svg></figure>
+<div class="stats" id="stats" aria-label="Test readings"></div>
+
+<p class="muted" style="font-size:.85rem">Readings are simulated. Upload capacity is in Mb/s. Delay is the time a packet takes across the simulated link, one way. Actual video playback also adds processing and buffering time.</p>
+</section>
+</div>
+</section>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const profileNames = ['Compact', 'Standard', 'High detail'];
+const bitrates = [2, 4, 6];
+const linkNames = ['Ethernet', 'Wi-Fi', 'Mobile data'];
+const levels = [
+  {
+    title:'Equipment desk', maxDelay:80, minimum:0,
+    demo:'A 4 Mb/s stream overwhelms a 3 Mb/s uplink. The video can freeze while it waits for more data. Try a lower bitrate or find more upload capacity.',
+    cases:[
+      ['The camera at the results desk needs a steady basic picture.', [[8,15,true],[1,35,true],[5,110,true]]],
+      ['Broadcast from the gym. The audience only needs a basic view.', [[4,105,true],[7,32,true],[1,60,true]]],
+      ['Cover the indoor trophy presentation with a basic feed.', [[0,0,false],[1,40,true],[8,52,true]]]
+    ]
+  },
+  {
+    title:'On the move', maxDelay:75, minimum:1,
+    demo:'A cable helps only if it reaches. If the camera is moving, look for Wi-Fi or mobile coverage at the new spot. Compare upload and delay for the links you can actually use.',
+    cases:[
+      ['The camera moves to the finish line. Faces need to be clear.', [[0,0,false],[5,44,true],[7,105,true]]],
+      ['Cover the long jump. The camera is beyond the cable and the Wi-Fi is busy.', [[0,0,false],[3,40,true],[6,57,true]]],
+      ['Move to the sheltered grandstand. Give the audience a clear view.', [[0,0,false],[7,58,true],[3,40,true]]]
+    ]
+  },
+  {
+    title:'Live commentary', maxDelay:55, minimum:1,
+    demo:'A link can carry a clear picture and still take too long to deliver packets. For example, 7 Mb/s meets a 4 Mb/s upload target, but 85 ms misses a 55 ms delay limit.',
+    cases:[
+      ['The announcer is calling the relay. Send a clear picture with low delay.', [[5,24,true],[10,96,true],[6,67,true]]],
+      ['Cover the final. The wireless access point is busy and the commentator needs low delay.', [[0,0,false],[8,88,true],[6,48,true]]],
+      ['The announcer is moving around the hall. Keep the picture clear and the delay low.', [[0,0,false],[5,36,true],[9,79,true]]]
+    ]
+  },
+  {
+    title:'Final event', maxDelay:60, minimum:1,
+    demo:'Test the plan against the worst reading. If upload starts at 8 Mb/s but drops to 5 Mb/s, a 6 Mb/s feed can stall in the second part. Use readings from both locations.',
+    cases:[
+      ['The camera starts under cover, then moves to the oval. Keep one setup working at both spots.', [[10,19,true],[8,28,true],[7,48,true]], [[0,0,false],[3,43,true],[5,57,true]]],
+      ['The second camera starts at the oval, then moves towards the canteen. Keep one setup working at both spots.', [[0,0,false],[7,33,true],[9,48,true]], [[0,0,false],[5,51,true],[8,92,true]]],
+      ['The main camera moves along a path with a cable run. Keep one setup working at both ends.', [[8,25,true],[7,50,true],[9,58,true]], [[5,28,true],[0,0,false],[8,99,true]]]
+    ]
+  }
+];
+const key = 'keep-the-stream-live-v1';
+function readSave() {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(value?.stars) && value.stars.length === levels.length &&
+        value.stars.every(star => Number.isInteger(star) && star >= 0 && star <= 3)) {
+      return {stars:value.stars, sound:value.sound === true};
+    }
+  } catch {}
+  return {stars:[0,0,0,0], sound:false};
+}
+let save = readSave();
+let level = 0;
+let scenario = 0;
+let link = -1;
+let profile = -1;
+let misses = 0;
+let complete = false;
+let animation = 0;
+let audio;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function persist() {
+  try { localStorage.setItem(key, JSON.stringify(save)); } catch {}
+}
+function updateSound() {
+  byId('sound').textContent = save.sound ? 'Sound on' : 'Sound off';
+  byId('sound').setAttribute('aria-pressed', save.sound);
+}
+function chime() {
+  if (!save.sound) return;
+  try {
+    audio ??= new AudioContext();
+    audio.resume().catch(() => {});
+    const volume = audio.createGain();
+    volume.gain.setValueAtTime(.08, audio.currentTime);
+    volume.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .35);
+    volume.connect(audio.destination);
+    const tone = audio.createOscillator();
+    tone.frequency.setValueAtTime(440, audio.currentTime);
+    tone.frequency.setValueAtTime(660, audio.currentTime + .13);
+    tone.connect(volume);
+    tone.start();
+    tone.stop(audio.currentTime + .36);
+  } catch {}
+}
+function setResult(message, result = '') {
+  byId('feedback').textContent = message;
+  byId('feedback').dataset.result = result;
+}
+function paintMap() {
+  const nav = byId('levels');
+  const focusedLevel = nav.contains(document.activeElement) ? document.activeElement.dataset.level : undefined;
+  nav.replaceChildren();
+  levels.forEach((item, index) => {
+    const button = document.createElement('button');
+    const stars = save.stars[index];
+    button.dataset.level = index;
+    button.textContent = index === 3 ? 'Bonus' : 'Level ' + (index + 1);
+    if (stars) button.textContent += ' · ' + '★'.repeat(stars);
+    button.disabled = index > 0 && !save.stars[index - 1];
+    button.setAttribute('aria-label', button.textContent + ', ' + item.title + (button.disabled ? ', locked' : ''));
+    if (index === level) button.setAttribute('aria-current', 'step');
+    button.onclick = () => enter(index);
+    nav.append(button);
+  });
+  byId('progress').value = save.stars.filter(Boolean).length;
+  if (focusedLevel !== undefined) nav.querySelector('[data-level="' + focusedLevel + '"]')?.focus();
+}
+function describe(reading) {
+  return reading[2] ? 'Upload ' + reading[0] + ' Mb/s · Delay ' + reading[1] + ' ms' : 'Connection unavailable';
+}
+function paintRequirements(item, twoSpots) {
+  const target = byId('target');
+  target.innerHTML = '<strong>Your setup must meet all three targets</strong><ul></ul>';
+  const list = target.querySelector('ul');
+  const rules = [
+    'Connection is available' + (twoSpots ? ' at both locations.' : '.'),
+    'Picture quality is at least ' + profileNames[item.minimum] + ', with enough upload to carry it.',
+    'Network delay is ' + item.maxDelay + ' ms or less' + (twoSpots ? ' at both locations.' : '.')
+  ];
+  for (const rule of rules) {
+    const li = document.createElement('li');
+    li.textContent = rule;
+    list.append(li);
+  }
+}
+function updateSetup() {
+  byId('setup-summary').textContent = link < 0 ? 'Choose your connection to continue.'
+    : profile < 0 ? 'Selected: ' + linkNames[link] + '. Now choose picture quality.'
+    : 'Testing setup: ' + linkNames[link] + ' with ' + profileNames[profile] + ' video (' + bitrates[profile] + ' Mb/s required).';
+}
+function optionList(container, names, detail, choose) {
+  const box = byId(container);
+  box.replaceChildren();
+  names.forEach((name, index) => {
+    const button = document.createElement('button');
+    const info = document.createElement('small');
+    button.textContent = name;
+    info.textContent = detail(index);
+    button.append(info);
+    button.setAttribute('aria-pressed', 'false');
+    button.onclick = () => {
+      choose(index);
+      Array.from(box.children).forEach((choice, i) => choice.setAttribute('aria-pressed', i === index));
+      byId('test').disabled = complete || link < 0 || profile < 0;
+      updateSetup();
+    };
+    box.append(button);
+  });
+}
+function paintMission() {
+  const item = levels[level];
+  const [brief, start, end] = item.cases[scenario];
+  byId('stage').textContent = level === 3 ? 'Bonus challenge' : 'Level ' + (level + 1) + ' of 3';
+  byId('mission').textContent = item.title;
+  byId('brief').textContent = brief;
+  paintRequirements(item, Boolean(end));
+  byId('demo').textContent = item.demo;
+  byId('demo').hidden = true;
+  byId('show').textContent = 'Show me';
+  byId('show').setAttribute('aria-expanded','false');
+  optionList('links', linkNames, i => end ? 'Start: ' + describe(start[i]) + ' / Finish: ' + describe(end[i]) : describe(start[i]), i => link = i);
+  optionList('profiles', profileNames, i => bitrates[i] + ' Mb/s needed', i => profile = i);
+  byId('test').disabled = true;
+  byId('next').hidden = true;
+  byId('stats').replaceChildren();
+  updateSetup();
+  setResult('Your test result will appear here.');
+  displayPreview('Standby', 0);
+}
+function enter(index, nextScenario = 0, focus = true) {
+  level = index;
+  scenario = nextScenario;
+  link = profile = -1;
+  misses = 0;
+  complete = false;
+  paintMap();
+  paintMission();
+  if (focus) byId('mission').focus();
+}
+function evaluate(item, reading, chosenProfile) {
+  const [capacity, delay, available] = reading;
+  const needed = bitrates[chosenProfile];
+  const quality = chosenProfile >= item.minimum;
+  if (!available) return ['No signal', 'This connection is unavailable here. Try a connection that reaches the camera.'];
+  if (capacity < needed) return ['Buffering', 'The profile needs ' + needed + ' Mb/s, but upload is only ' + capacity + ' Mb/s. Choose a lighter profile or a link with more upload capacity.'];
+  if (delay > item.maxDelay) return ['Delayed feed', 'Packets take ' + delay + ' ms. The target is ' + item.maxDelay + ' ms or less. Try a lower-delay connection.'];
+  if (!quality) return ['Low detail', 'The feed runs, but the brief requires at least the ' + profileNames[item.minimum] + ' profile. Raise the quality and check upload capacity.'];
+  return ['Live', ''];
+}
+function displayPreview(status, distance, delay = 0) {
+  clearTimeout(animation);
+  const screen = byId('screen');
+  const runner = byId('runner');
+  screen.className = 'screen';
+  byId('signal').textContent = status;
+  runner.style.setProperty('--distance','0px');
+  if (!distance) return;
+  if (reducedMotion.matches) {
+    runner.style.setProperty('--distance', distance + 'px');
+    return;
+  }
+  animation = setTimeout(() => {
+    screen.classList.add(status === 'Buffering' ? 'frozen' : 'playing');
+    runner.style.setProperty('--distance', distance + 'px');
+  }, delay);
+}
+function showReadings(readings) {
+  const stats = byId('stats');
+  stats.replaceChildren();
+  readings.forEach((reading, index) => {
+    const badge = document.createElement('span');
+    badge.textContent = (readings.length === 1 ? '' : index === 0 ? 'Start: ' : 'Finish: ') + describe(reading);
+    stats.append(badge);
+  });
+}
+function test() {
+  if (complete || link < 0 || profile < 0) return;
+  const item = levels[level];
+  const readings = item.cases[scenario].slice(1).map(options => options[link]);
+  const results = readings.map(reading => evaluate(item, reading, profile));
+  const failure = results.findIndex(result => result[1]);
+  const status = failure < 0 ? 'Live' : results[failure][0];
+  showReadings(readings);
+  const distances = {'Live':270,'Buffering':75,'Delayed feed':270,'Low detail':270,'No signal':0};
+  displayPreview(status, distances[status], status === 'Delayed feed' ? 650 : 35);
+  if (failure >= 0) {
+    misses++;
+    const spot = readings.length === 1 ? '' : failure === 0 ? 'Start. ' : 'Finish. ';
+    setResult('Try again · ' + status + '. ' + spot + results[failure][1] + ' Adjust your setup and test again.', 'retry');
+    return;
+  }
+  complete = true;
+  const stars = Math.max(1, 3 - misses);
+  save.stars[level] = Math.max(save.stars[level], stars);
+  persist();
+  paintMap();
+  byId('test').disabled = true;
+  for (const button of document.querySelectorAll('.choices button')) button.disabled = true;
+  byId('screen').classList.add('success');
+  const evidence = readings.length === 1
+    ? describe(readings[0])
+    : 'Start ' + describe(readings[0]) + ', finish ' + describe(readings[1]);
+  setResult('On air! ' + stars + ' of 3 stars. ' + linkNames[link] + ' carries the ' +
+    profileNames[profile].toLowerCase() + ' profile within the delay limit. ' + evidence + '.', 'pass');
+  byId('next').hidden = level === levels.length - 1;
+  (byId('next').hidden ? byId('fresh') : byId('next')).focus();
+  chime();
+}
+const questions = [
+  ['The camera is out of reach of the cable. Which option uses a nearby access point?', [
+    ['Ethernet', 'Ethernet needs a physical cable to reach the network.'],
+    ['Wi-Fi', 'Correct. Wi-Fi connects wirelessly to a nearby access point.'],
+    ['Mobile data', 'Mobile data connects to a mobile network rather than the school access point.']
+  ], 1],
+  ['Standard video needs 4 Mb/s. The link can upload 3 Mb/s. What is likely?', [
+    ['The video may freeze', 'Correct. The connection cannot send data as fast as the camera produces it.'],
+    ['The video will get clearer', 'A lower upload capacity can make it harder to carry the chosen quality.'],
+    ['The delay becomes zero', 'Upload and delay measure different things. A packet still takes time to arrive.']
+  ], 0],
+  ['Link A has 25 ms delay. Link B has 80 ms delay. Which delivers a packet sooner?', [
+    ['Link B', '80 ms is the longer wait. Look for the smaller number.'],
+    ['They are equal', '25 and 80 ms describe different travel times.'],
+    ['Link A', 'Correct. A packet crosses Link A in 25 ms, which is sooner than 80 ms.']
+  ], 2],
+  ['Why might mobile data work beside the grandstand but fail near the oval?', [
+    ['A mobile connection always needs a cable', 'Mobile data uses radio to connect to a mobile network.'],
+    ['Mobile coverage can change by location', 'Correct. The device may have a weaker signal at the oval.'],
+    ['Mobile data has identical coverage everywhere', 'Radio coverage varies with location and obstacles.']
+  ], 1],
+  ['A stream needs 4 Mb/s upload and 60 ms delay or less. Which link meets both targets?', [
+    ['5 Mb/s and 45 ms', 'Correct. 5 Mb/s carries the video, and 45 ms meets the delay limit.'],
+    ['3 Mb/s and 30 ms', '30 ms meets the delay limit, but 3 Mb/s cannot carry the video.'],
+    ['8 Mb/s and 90 ms', '8 Mb/s can carry the video, but 90 ms exceeds the delay limit.']
+  ], 0]
+];
+const answered = new Set();
+questions.forEach(([prompt, options, correct], number) => {
+  const question = document.createElement('section');
+  question.className = 'question';
+  const heading = document.createElement('h3');
+  heading.id = 'question-' + number;
+  heading.textContent = (number + 1) + '. ' + prompt;
+  const choices = document.createElement('div');
+  choices.className = 'choices';
+  choices.setAttribute('role', 'group');
+  choices.setAttribute('aria-labelledby', heading.id);
+  const reply = document.createElement('p');
+  reply.className = 'quiz-reply';
+  reply.setAttribute('role', 'status');
+  options.forEach(([label, feedback], index) => {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.setAttribute('aria-pressed', 'false');
+    button.onclick = () => {
+      for (const choice of choices.children) choice.setAttribute('aria-pressed', choice === button);
+      if (index === correct) answered.add(number);
+      else answered.delete(number);
+      reply.textContent = (index === correct ? '' : 'Try again. ') + feedback;
+      byId('practice-score').textContent = answered.size + ' of ' + questions.length + ' correct';
+    };
+    choices.append(button);
+  });
+  question.append(heading, choices, reply);
+  byId('questions').append(question);
+});
+byId('show').onclick = () => {
+  const opening = byId('demo').hidden;
+  byId('demo').hidden = !opening;
+  byId('show').textContent = opening ? 'Hide example' : 'Show me';
+  byId('show').setAttribute('aria-expanded', opening);
+};
+byId('test').onclick = test;
+byId('next').onclick = () => enter(level + 1);
+byId('fresh').onclick = () => {
+  const count = levels[level].cases.length;
+  enter(level, (scenario + 1 + Math.floor(Math.random() * (count - 1))) % count);
+};
+byId('sound').onclick = () => {
+  save.sound = !save.sound;
+  persist();
+  updateSound();
+  chime();
+};
+byId('reset').onclick = () => {
+  if (!confirm('Clear all stars and unlocks on this device?')) return;
+  save.stars.fill(0);
+  persist();
+  enter(0);
+  setResult('Progress cleared. Choose a connection and a stream profile to start again.');
+};
+updateSound();
+const firstNew = save.stars.indexOf(0);
+enter(firstNew === -1 ? 0 : firstNew, 0, false);
+</script>
+</html>
