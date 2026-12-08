@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Decoder · Year 8 Digital Technologies</title>
+<style>
+:root{color-scheme:dark;--bg:#101328;--panel:#1d2341;--tile:#141a33;--ink:#f4f4fc;--muted:#c3c9e1;--line:#65729a;--accent:#b6f6dc;--warm:#ffda9d}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at top right,#37365d,var(--bg) 56%);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:980px;padding:clamp(14px,5vw,48px);margin:auto}a{color:var(--accent)}a:hover{text-decoration-thickness:3px}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(2.8rem,9vw,5.6rem);line-height:1;letter-spacing:-.065em;margin-bottom:.18em}h2{line-height:1.15;font-size:clamp(1.55rem,5vw,2.1rem)}h3{font-size:1.08rem;margin-bottom:.35em}p{margin-bottom:.7em}
+header{margin-bottom:22px}.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:var(--accent);margin-top:18px}.muted{color:var(--muted)}
+.steps,.controls,.levels,.palette,.example-bits{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.steps a,.jump{padding:8px 10px;display:inline-block}.jump{padding-left:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(12px,3.6vw,28px);margin-top:16px;min-width:0}
+.concepts,.workbench{display:grid;gap:12px}.concepts{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin:12px 0}.concept,.demo,.bench{background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}.concept p:last-child,.demo p:last-child{margin-bottom:0}
+.example-bits span,.bit{font:700 1.13rem ui-monospace,monospace;border:1px solid var(--line);padding:5px;border-radius:5px;text-align:center}.example-bits span{min-width:44px}
+button{font:inherit;color:inherit;background:#2b345c;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:7px 12px;cursor:pointer}button[aria-current=step],button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-3px}button:disabled{opacity:.62;cursor:default}.primary{background:var(--accent);color:#122820;font-weight:800}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--warm);outline-offset:4px}
+fieldset{min-width:0;border:0;border-top:1px solid var(--line);padding:8px 0 12px;margin:0 0 10px}legend{padding:0 8px 0 0;font-weight:700}label.answer{display:flex;align-items:center;gap:10px;min-height:44px;width:fit-content;cursor:pointer}input[type=radio]{width:18px;height:18px;flex:none;accent-color:var(--accent)}.quiz-feedback{margin:.35em 0}.status{border-left:3px solid var(--accent);padding:8px 10px;margin:.75em 0;background:#151b34}.status[data-outcome=retry]{border-color:var(--warm)}
+progress{width:100%;accent-color:var(--accent);height:10px;margin:12px 0}.workbench{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:12px}.palette{margin-bottom:10px}.palette button{padding:5px 8px}.palette-mark{display:inline-block;width:14px;height:14px;border:1px solid #8992a8;margin-right:5px;vertical-align:-1px}
+.shade-0{--fill:#161923;--glyph:#f7f7fa}.shade-1{--fill:#555e71;--glyph:#fff}.shade-2{--fill:#a6adba;--glyph:#13151a}.shade-3{--fill:#fffdf1;--glyph:#161923}.palette-mark,.tile{background:var(--fill);color:var(--glyph)}
+.bit-grid,.pixel-grid{display:grid;grid-template-columns:repeat(var(--width),minmax(0,1fr));gap:4px}.bit-grid{grid-template-columns:2.1rem repeat(var(--width),minmax(0,1fr))}.bit-grid .row-label{text-align:right;align-self:center;color:var(--muted);padding-right:4px}.current-bit{outline:2px solid var(--accent);outline-offset:-2px}.tile{display:grid;place-items:center;border:1px solid #808bab;border-radius:4px;aspect-ratio:1;min-width:0;width:100%;padding:0;font:700 .8rem ui-monospace,monospace}.tile:empty{background:#262d4a}.tile[data-next]{outline:2px solid var(--accent);outline-offset:0}.tile[data-error]{outline:2px dashed var(--warm);outline-offset:0}.tile[data-error]::after{content:"×";font-weight:800}.tile[data-error]{font-size:0}.tile[data-error]::after{font-size:1.35rem}
+details{margin:.65em 0}summary{cursor:pointer;min-height:44px;padding:.5em 0;font-weight:750}.success{animation:win .45s ease}@keyframes win{50%{box-shadow:0 0 0 5px #b6f6dc88}}
+@media(max-width:670px){.workbench{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a href="index.html">← Year 8 activities</a>
+<p class="eyebrow">Year 8 Digital Technologies · About 20 minutes</p>
+<h1>Pixel Decoder</h1>
+<p class="muted">The sports carnival scoreboard has lost its graphics. Learn how the image is stored, then rebuild it from the binary file.</p>
+<nav class="steps" aria-label="Activity sections"><a href="#learn">1. Learn</a><a href="#theory">2. Theory test</a><a href="#game">3. Play</a></nav>
+</header>
+
+<section class="panel" id="learn" aria-labelledby="learn-title">
+<h2 id="learn-title">1. How an image becomes data</h2>
+<div class="concepts">
+<div class="concept"><h3>Pixels</h3><p>A bitmap image is a grid of tiny picture elements called pixels. An image 4 pixels wide and 3 pixels high has 12 pixels.</p></div>
+<div class="concept"><h3>Bits and the key</h3><p>A bit is a binary digit: 0 or 1. With one bit per pixel, the file can store two values. Our key uses 0 for dark and 1 for light.</p></div>
+<div class="concept"><h3>Bit depth</h3><p>Bits per pixel describe how many bits store each pixel. Two bits give four possible codes: 00, 01, 10 and 11. A key can map these codes to four shades.</p></div>
+</div>
+<div class="demo">
+<h3>Worked example</h3>
+<p>Read the first row from left to right. A row of <strong>0 1 1 0</strong> makes this pattern:</p>
+<div class="example-bits" aria-label="Dark, light, light, dark"><span class="shade-0 tile" aria-hidden="true" style="width:44px">0</span><span class="shade-3 tile" aria-hidden="true" style="width:44px">1</span><span class="shade-3 tile" aria-hidden="true" style="width:44px">1</span><span class="shade-0 tile" aria-hidden="true" style="width:44px">0</span></div>
+<p style="margin-top:.6em">Move down one row and start at the left again. In a two-bit image, read a pair such as <strong>10</strong> as the code for one pixel.</p>
+</div>
+<a class="jump" href="#theory">Go to the theory test ↓</a>
+</section>
+
+<section class="panel" id="theory" aria-labelledby="theory-title">
+<h2 id="theory-title">2. Theory test</h2>
+<p>Choose one answer for each question, then check your score. Read the feedback and retry any questions you missed.</p>
+<form id="quiz"></form>
+<p id="quiz-result" class="status" role="status">Your score will appear here.</p>
+<a class="jump" href="#game">Go to the repair bench ↓</a>
+</section>
+
+<section class="panel" id="game" aria-labelledby="game-title">
+<h2 id="game-title">3. Rebuild the graphic</h2>
+<p id="instructions">Read the highlighted code. Choose its shade using the key. Each shade fills the next pixel. Select any pixel to repair it, then test the image when every pixel is filled.</p>
+<div class="controls"><button id="sound" type="button" aria-pressed="false">Sound off</button><button id="reset" type="button">Reset game progress</button></div>
+<div class="levels" id="levels" role="group" aria-label="Game levels" style="margin-top:12px"></div>
+<progress id="progress" value="0" max="4" aria-label="Levels passed"></progress>
+<h3 id="mission" tabindex="-1"></h3>
+<p id="shape-note" class="muted"></p>
+<details id="example"><summary>Show me an example</summary><p id="example-copy"></p></details>
+<div class="workbench">
+<section class="bench" aria-labelledby="code-title">
+<h3 id="code-title">Binary file</h3>
+<p id="file-hint" class="muted"></p>
+<div class="bit-grid" id="binary"></div>
+</section>
+<section class="bench" id="preview" aria-labelledby="preview-title">
+<h3 id="preview-title">Scoreboard image</h3>
+<div class="palette" id="palette" role="group" aria-label="Pixel shade key"></div>
+<div class="pixel-grid" id="canvas" role="group" aria-label="Pixels in your image"></div>
+<p id="position" class="muted" role="status" style="margin-top:8px"></p>
+</section>
+</div>
+<div class="controls" style="margin-top:12px"><button class="primary" id="check" type="button" disabled>Test image</button><button id="next" type="button" hidden>Next level →</button><button id="fresh" type="button">New challenge</button></div>
+<p class="status" id="game-result" role="status"></p>
+</section>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const questions = [
+  ['What is a pixel?', ['One picture element in the image grid', 'A complete image file', 'The total width of the image'], 0,
+   'Each square in the bitmap grid is one pixel.'],
+  ['How many pixels are in a bitmap that is 5 pixels wide and 3 pixels high?', ['8', '15', '53'], 1,
+   'There are 3 rows of 5 pixels. Multiply width by height: 5 × 3 = 15.'],
+  ['The key says 0 = dark and 1 = light. What does 1 0 1 make?', ['Dark, light, dark', 'Light, light, dark', 'Light, dark, light'], 2,
+   'Read from left to right and match each bit to the shade in the key.'],
+  ['How many different pixel values can two bits represent?', ['2', '4', '8'], 1,
+   'The four possible codes are 00, 01, 10 and 11.'],
+  ['In a two-bit image, how many pixels does 00 11 01 represent?', ['3', '6', '2'], 0,
+   'Each pair of bits is one pixel code. There are three pairs, so there are three pixels.']
+];
+const quiz = byId('quiz');
+for (const [index, [prompt, answers]] of questions.entries()) {
+  const group = document.createElement('fieldset');
+  const legend = document.createElement('legend');
+  legend.textContent = (index + 1) + '. ' + prompt;
+  group.append(legend);
+  for (const [option, text] of answers.entries()) {
+    const label = document.createElement('label');
+    label.className = 'answer';
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'question-' + index;
+    radio.value = option;
+    label.append(radio, text);
+    group.append(label);
+  }
+  const feedback = document.createElement('p');
+  feedback.id = 'quiz-feedback-' + index;
+  feedback.className = 'quiz-feedback';
+  group.setAttribute('aria-describedby', feedback.id);
+  group.append(feedback);
+  quiz.append(group);
+}
+const submit = document.createElement('button');
+submit.type = 'submit';
+submit.className = 'primary';
+submit.textContent = 'Check theory answers';
+quiz.append(submit);
+quiz.addEventListener('submit', event => {
+  event.preventDefault();
+  const answers = new FormData(quiz);
+  let score = 0;
+  let blank = 0;
+  for (const [index, [, , correct, explanation]] of questions.entries()) {
+    const choice = answers.get('question-' + index);
+    const result = byId('quiz-feedback-' + index);
+    if (choice === null) {
+      blank++;
+      result.textContent = 'Choose an answer.';
+    } else if (Number(choice) === correct) {
+      score++;
+      result.textContent = 'Correct. ' + explanation;
+    } else {
+      result.textContent = 'Try again. ' + explanation;
+    }
+  }
+  const result = byId('quiz-result');
+  result.textContent = score + ' of ' + questions.length + ' correct.' +
+    (blank ? ' Unanswered: ' + blank + '.' : '') +
+    (score === questions.length ? ' All correct. Try the repair bench.' : ' Check the feedback below each question and submit again.');
+  result.dataset.outcome = score === questions.length ? 'pass' : 'retry';
+});
+
+const levels = [
+  {name:'Two shades', bits:1, patterns:[
+    ['0110','1111','0110'], ['0100','1110','0100'], ['1001','0110','1001'], ['0010','0111','0010']
+  ]},
+  {name:'Bigger bitmap', bits:1, patterns:[
+    ['00100','01110','11111','00100','00100'], ['10001','01010','00100','01010','10001'],
+    ['00100','01110','11011','01110','00100'], ['01110','11011','11111','01110','00100']
+  ]},
+  {name:'Four shades', bits:2, patterns:[
+    ['0110','1221','1331','0110'], ['1001','1211','1321','1111'], ['0000','0110','1221','2332'], ['1111','1221','1231','1111']
+  ]},
+  {name:'Bonus · shaded badge', bits:2, patterns:[
+    ['01110','12321','13331','12321','01110'], ['00100','01210','12321','01210','00100'],
+    ['11111','12021','20302','12021','11111'], ['01010','12221','13331','12221','01110']
+  ]}
+];
+const key = 'dt8-pixel-decoder-v1';
+function readProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved?.stars?.length === levels.length && Array.isArray(saved.stars) &&
+        saved.stars.every(star => Number.isInteger(star) && star >= 0 && star <= 3)) {
+      return {stars:saved.stars, sound:saved.sound === true};
+    }
+  } catch {}
+  return {stars:[0,0,0,0], sound:false};
+}
+const progress = readProgress();
+let level = 0;
+let variant = 0;
+let rows;
+let target;
+let image;
+let bitNodes;
+let pixelButtons;
+let selected;
+let mistakes;
+let passed;
+let wrong;
+let audio;
+const names = ['Dark','Dark grey','Light grey','Light'];
+function storeProgress() {
+  try { localStorage.setItem(key, JSON.stringify(progress)); } catch {}
+}
+function beep() {
+  if (!progress.sound) return;
+  try {
+    audio ??= new AudioContext();
+    audio.resume().catch(() => {});
+    const tone = audio.createOscillator();
+    const volume = audio.createGain();
+    const now = audio.currentTime;
+    tone.type = 'sine';
+    tone.frequency.setValueAtTime(523, now);
+    tone.frequency.setValueAtTime(784, now + .12);
+    volume.gain.setValueAtTime(.075, now);
+    volume.gain.exponentialRampToValueAtTime(.001, now + .32);
+    tone.connect(volume);
+    volume.connect(audio.destination);
+    tone.start(now);
+    tone.stop(now + .33);
+  } catch {}
+}
+function soundLabel() {
+  byId('sound').textContent = progress.sound ? 'Sound on' : 'Sound off';
+  byId('sound').setAttribute('aria-pressed', String(progress.sound));
+}
+function result(text, outcome = '') {
+  byId('game-result').textContent = text;
+  byId('game-result').dataset.outcome = outcome;
+}
+function paintLevels() {
+  const list = byId('levels');
+  list.replaceChildren();
+  for (const [index, item] of levels.entries()) {
+    const button = document.createElement('button');
+    const star = progress.stars[index];
+    button.type = 'button';
+    const label = index === 3 ? 'Bonus' : 'Level ' + (index + 1);
+    button.textContent = label + (star ? ' · ' + '★'.repeat(star) : '');
+    button.disabled = index > 0 && progress.stars[index - 1] === 0;
+    button.setAttribute('aria-label', label + ', ' + item.name + (star ? ', ' + star + ' of 3 stars' : button.disabled ? ', locked' : ''));
+    if (index === level) button.setAttribute('aria-current','step');
+    button.onclick = () => start(index);
+    list.append(button);
+  }
+  byId('progress').value = progress.stars.filter(Boolean).length;
+}
+function code(value) {
+  return value.toString(2).padStart(levels[level].bits, '0');
+}
+function shade(value) {
+  return levels[level].bits === 1 ? value * 3 : value;
+}
+function position(index) {
+  return 'Row ' + (Math.floor(index / rows[0].length) + 1) + ', column ' + (index % rows[0].length + 1);
+}
+function draw() {
+  for (const [index, button] of pixelButtons.entries()) {
+    const value = image[index];
+    const name = value === null ? 'blank' : names[shade(value)];
+    button.className = value === null ? 'tile' : 'tile shade-' + shade(value);
+    button.textContent = value === null ? '' : code(value);
+    button.setAttribute('aria-label', position(index) + ', ' + name + (wrong.has(index) ? ', needs repair' : ''));
+    button.toggleAttribute('data-next', index === selected);
+    button.toggleAttribute('data-error', wrong.has(index));
+    button.disabled = passed;
+    bitNodes[index].classList.toggle('current-bit', index === selected);
+  }
+  byId('position').textContent = selected === -1 ? 'All pixels filled. Test your image.' :
+    'Working on ' + position(selected).toLowerCase() + ' · Read ' + code(target[selected]) + '.';
+  byId('check').disabled = passed || image.includes(null);
+}
+function fill(value) {
+  if (selected === -1 || passed) return;
+  image[selected] = value;
+  wrong.delete(selected);
+  const following = image.indexOf(null, selected + 1);
+  selected = following === -1 ? image.indexOf(null) : following;
+  if (selected === -1 && wrong.size) {
+    selected = wrong.values().next().value;
+    result('Keep repairing the marked squares. Match the highlighted code to its shade.', 'retry');
+  }
+  draw();
+  if (selected === -1) {
+    result('All pixels are filled. Test the image or select a square to edit it.');
+    byId('check').focus();
+  }
+}
+function start(index, pattern = 0, focus = true) {
+  level = index;
+  variant = pattern;
+  const item = levels[level];
+  rows = item.patterns[variant];
+  target = rows.join('').split('').map(Number);
+  image = target.map(() => null);
+  selected = 0;
+  mistakes = 0;
+  passed = false;
+  wrong = new Set();
+  bitNodes = [];
+  pixelButtons = [];
+  const binary = byId('binary');
+  const canvas = byId('canvas');
+  const palette = byId('palette');
+  for (const node of [binary,canvas,palette]) node.replaceChildren();
+  binary.style.setProperty('--width', rows[0].length);
+  canvas.style.setProperty('--width', rows[0].length);
+  byId('mission').textContent = (level === 3 ? '' : 'Level ' + (level + 1) + ' · ') + item.name;
+  byId('shape-note').textContent = rows[0].length + ' pixels wide × ' + rows.length + ' pixels high · ' + item.bits + (item.bits === 1 ? ' bit per pixel' : ' bits per pixel');
+  byId('file-hint').textContent = 'Start at R1 and read left to right. ' + (item.bits === 1 ? 'Each digit is one pixel.' : 'Each pair is one pixel.');
+  byId('example').open = false;
+  byId('example-copy').textContent = item.bits === 1
+    ? 'If the next code is 1, choose Light. If the next code is 0, choose Dark.'
+    : 'If the next code is 10, choose Light grey. The two digits fill one square.';
+  byId('next').hidden = true;
+  byId('preview').classList.remove('success');
+  for (const [row, line] of rows.entries()) {
+    const label = document.createElement('span');
+    label.className = 'row-label';
+    label.textContent = 'R' + (row + 1);
+    binary.append(label);
+    for (const digit of line) {
+      const cell = document.createElement('span');
+      cell.className = 'bit';
+      cell.textContent = code(Number(digit));
+      binary.append(cell);
+      bitNodes.push(cell);
+      const button = document.createElement('button');
+      const pixel = pixelButtons.length;
+      button.type = 'button';
+      button.onclick = () => {
+        selected = pixel;
+        draw();
+        palette.firstElementChild.focus();
+      };
+      canvas.append(button);
+      pixelButtons.push(button);
+    }
+  }
+  for (let value = 0; value < 2 ** item.bits; value++) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const mark = document.createElement('span');
+    mark.className = 'palette-mark shade-' + shade(value);
+    mark.setAttribute('aria-hidden','true');
+    button.append(mark, code(value) + ' · ' + names[shade(value)]);
+    button.onclick = () => fill(value);
+    palette.append(button);
+  }
+  draw();
+  paintLevels();
+  result('Match the highlighted code to a shade to start.');
+  if (focus) byId('mission').focus();
+}
+byId('check').onclick = () => {
+  if (image.includes(null) || passed) return;
+  wrong = new Set(target.flatMap((value, index) => value === image[index] ? [] : [index]));
+  if (wrong.size) {
+    mistakes++;
+    selected = wrong.values().next().value;
+    draw();
+    const found = code(image[selected]);
+    const expected = code(target[selected]);
+    result('Try again. ' + wrong.size + (wrong.size === 1 ? ' pixel needs' : ' pixels need') +
+      ' repair. ' + position(selected) + ' has ' + found + ', but the file says ' + expected +
+      '. Choose the shade for ' + expected + ' to fix the highlighted square.', 'retry');
+    return;
+  }
+  passed = true;
+  selected = -1;
+  const stars = Math.max(1, 3 - mistakes);
+  progress.stars[level] = Math.max(progress.stars[level], stars);
+  storeProgress();
+  paintLevels();
+  draw();
+  for (const button of byId('palette').children) button.disabled = true;
+  byId('position').textContent = 'Graphic restored.';
+  byId('preview').classList.add('success');
+  result('Graphic restored! ' + stars + ' of 3 stars. Every pixel matches its binary code.', 'pass');
+  byId('next').hidden = level === levels.length - 1;
+  (byId('next').hidden ? byId('fresh') : byId('next')).focus();
+  beep();
+};
+byId('next').onclick = () => start(level + 1);
+byId('fresh').onclick = () => {
+  const count = levels[level].patterns.length;
+  start(level, (variant + 1 + Math.floor(Math.random() * (count - 1))) % count);
+};
+byId('reset').onclick = () => {
+  if (!confirm('Clear Pixel Decoder game stars and unlocks on this browser?')) return;
+  progress.stars.fill(0);
+  storeProgress();
+  start(0);
+  result('Game progress cleared. Match the highlighted code to a shade to start.');
+};
+byId('sound').onclick = () => {
+  progress.sound = !progress.sound;
+  soundLabel();
+  storeProgress();
+  beep();
+};
+soundLabel();
+const firstUnplayed = progress.stars.indexOf(0);
+start(firstUnplayed === -1 ? 0 : firstUnplayed, 0, false);
+</script>
+</body>
+</html>
